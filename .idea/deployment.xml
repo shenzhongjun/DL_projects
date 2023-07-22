@@ -5,7 +5,7 @@
       <paths name="zhouyj@192.168.31.189:22 password">
         <serverdata>
           <mappings>
-            <mapping deploy="/tmp/pycharm_project_656" local="$PROJECT_DIR$" />
+            <mapping deploy="/home/zhouyj/deeplearning" local="$PROJECT_DIR$" />
           </mappings>
         </serverdata>
       </paths>
