@@ -26,10 +26,11 @@ from torch import nn
 
 net = nn.Sequential(nn.Linear(2, 1))
 
+# 手动设置初始值，只是演示，实际使用层很多，不用手动设
 net[0].weight.data.normal_(0, 0.01)
 net[0].bias.data.fill_(0)
 
-loss = nn.MSELoss()     # 用默认mean就行。如果用reduction='sum'，lr除以batch_size，最后算loss也除以batch_size，效果还是比mean差
+loss = nn.MSELoss()     # 用默认mean就行。根据sgd公式，如果用reduction='sum'，lr除以batch_size，理论一样，但实际效果比mean差一点
 
 trainer = torch.optim.SGD(net.parameters(), lr=0.03)        # 指定需要优化的参数 还有学习率
 

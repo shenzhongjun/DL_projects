@@ -6,7 +6,7 @@ from IPython import display
 from d2l import torch as d2l
 
 
-class Animator:  #@save
+class Animator:
     """在动画中绘制数据"""
     def __init__(self, xlabel=None, ylabel=None, legend=None, xlim=None,
                  ylim=None, xscale='linear', yscale='linear',
