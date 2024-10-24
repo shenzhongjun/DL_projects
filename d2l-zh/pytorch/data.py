@@ -54,7 +54,7 @@ def accuracy(y_hat, y):
     return float(cmp.type(y.dtype).sum())  # 求和得到正确预测的数量
 
 
-def evaluate_accuracy(net, data_iter):
+def evaluate_accuracy(net, data_iter, device):
     """计算在指定数据集上模型的精度"""
     if isinstance(net, torch.nn.Module):
         # 在PyTorch中，模型有两种模式：训练模式train()和评估模式eval()。
@@ -63,6 +63,7 @@ def evaluate_accuracy(net, data_iter):
     metric = Accumulator(2)  # 正确预测数、预测总数
     with torch.no_grad():
         for X, y in data_iter:
+            X, y = X.to(device), y.to(device)
             # y.numel()计算当前批次中标签y的元素数量，通常是批次的大小（即该批次中有多少个样本）。
             metric.add(accuracy(net(X), y), y.numel())
     return metric[0] / metric[1]
@@ -70,7 +71,7 @@ def evaluate_accuracy(net, data_iter):
 
 # print(evaluate_accuracy(net, test_iter))
 
-def train_epoch_ch3(net, train_iter, loss, updater):
+def train_epoch_ch3(net, train_iter, loss, updater, device):
     """训练模型一个迭代周期（定义见第3章）"""
     # 将模型设置为训练模式
     if isinstance(net, torch.nn.Module):
@@ -80,9 +81,10 @@ def train_epoch_ch3(net, train_iter, loss, updater):
     # 每个epoch里，X是[256,1,28,28]的四维张量，代表256张图片，每张1通道，28*28像素
     # y是[256,]的一维张量，代表256张图片每张图片的真实标签
     for X, y in train_iter:
+        X, y = X.to(device), y.to(device)
         # 计算梯度和损失，并更新参数
         # y_hat是(256,10)的张量，256张图片每张图片对应10个类别的预测值
-        y_hat = net(X)
+        y_hat = net(X).to(device)
         # l是(256,)的张量，对每张图片进行预测的交叉熵损失值。l.sum()是总损失，l.mean()是平均损失，用此值进行梯度计算
         l = loss(y_hat, y)
         if isinstance(updater, torch.optim.Optimizer):
@@ -99,15 +101,15 @@ def train_epoch_ch3(net, train_iter, loss, updater):
         # 累加损失、准确率、样本总数
         metric.add(float(l.sum()), accuracy(y_hat, y), y.numel())
     # 总损失除以样本总数，得到平均损失。总准确率除以样本总数，得到平均准确率。
-    return metric[0] / metric[2], metric[1] / metric[2]
+    return round(metric[0] / metric[2], 4), round(metric[1] / metric[2], 4)
 
 
-def train_ch3(net, train_iter, test_iter, loss, num_epochs, updater):
+def train_ch3(net, train_iter, test_iter, loss, num_epochs, updater, device='cpu'):
     """训练模型（定义见第3章）"""
     for epoch in range(num_epochs):
         start_time = time.time()
-        train_metrics = train_epoch_ch3(net, train_iter, loss, updater)
-        test_acc = evaluate_accuracy(net, test_iter)
+        train_metrics = train_epoch_ch3(net, train_iter, loss, updater, device)
+        test_acc = evaluate_accuracy(net, test_iter, device)
         end_time = time.time()  # 记录结束时间
         epoch_time = end_time - start_time  # 计算训练时间
         print(f"Epoch {epoch + 1}/{num_epochs}, "
@@ -120,9 +122,10 @@ def train_ch3(net, train_iter, test_iter, loss, num_epochs, updater):
     assert 1 >= train_acc > 0.7, train_acc  # 准确率应高于0.7
     assert 1 >= test_acc > 0.7, test_acc
 
-def predict_ch3(net, test_iter, n=20):
+def predict_ch3(net, test_iter, device, n=20):
     """预测标签（定义见第3章）"""
     for X, y in test_iter:
+        X, y = X.to(device), y.to(device)
         break
     trues = d2l.get_fashion_mnist_labels(y)
     preds = d2l.get_fashion_mnist_labels(net(X).argmax(axis=1))

@@ -17,7 +17,7 @@ train_iter, test_iter = load_data_fashion_mnist(batch_size)
 net = nn.Sequential(nn.Flatten(), nn.Linear(784, 10))
 
 # 参数初始化
-# 原书给的，以均值0和标准差0.01随机初始化权重
+# 原书给的，以均值0和标准差0.01随机初始化权重。沐神：方差是一个重要超参数，很有讲究的
 # def init_weights(m):
 #     if type(m) == nn.Linear:
 #         nn.init.normal_(m.weight, std=0.01)
