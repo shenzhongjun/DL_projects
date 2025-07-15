@@ -81,13 +81,16 @@ def get_dataloader_workers():
     return 0
 
 
-def load_data_fashion_mnist(batch_size, resize=None):
+def load_data_fashion_mnist(batch_size, resize=None, trans=None):
     """下载Fashion-MNIST数据集，然后将其加载到内存中"""
-    # 通过ToTensor实例将图像数据从PIL类型变换成32位浮点数格式，并除以255使得所有像素的数值均在0～1之间
-    trans = [transforms.ToTensor()]
-    if resize:
-        trans.insert(0, transforms.Resize(resize))
-    trans = transforms.Compose(trans)
+    if not trans:
+        # 通过ToTensor实例将图像数据从PIL类型变换成32位浮点数格式，并除以255使得所有像素的数值均在0～1之间
+        trans = [transforms.ToTensor()]
+        if resize:
+            trans.insert(0, transforms.Resize(resize))
+        trans = transforms.Compose(trans)
+    else:
+        trans = trans
     mnist_train = torchvision.datasets.FashionMNIST(
         root="../../../data", train=True, transform=trans, download=False)
     mnist_test = torchvision.datasets.FashionMNIST(
